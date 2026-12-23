@@ -1,0 +1,35 @@
+name: Check media inputs
+on:
+  workflow_dispatch:
+    inputs:
+      failed_runs:
+        description: Optional failed GPU check IDs to clean, separated by spaces
+        type: string
+        required: false
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: media-batches
+  cancel-in-progress: false
+  queue: max
+jobs:
+  review:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - run: python -m pip install -r requirements.txt
+      - name: Verify private datasets
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          KAGGLE_2_USER: ${{ secrets.KAGGLE_2_USER }}
+          KAGGLE_2_KEY: ${{ secrets.KAGGLE_2_KEY }}
+          FAILED_RUNS: ${{ inputs.failed_runs }}
+        run: python -m scripts.check_inputs

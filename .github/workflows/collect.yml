@@ -1,0 +1,45 @@
+name: Collect media
+on:
+  workflow_call:
+    inputs:
+      mode:
+        type: string
+        required: true
+    outputs:
+      done:
+        value: ${{ jobs.collect.outputs.done }}
+      url:
+        value: ${{ jobs.collect.outputs.url }}
+jobs:
+  collect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    outputs:
+      done: ${{ steps.poll.outputs.done }}
+      url: ${{ steps.store.outputs.artifact-url }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - run: python -m pip install -r requirements.txt
+      - name: Wait for the selected version
+        id: poll
+        env:
+          MODE: ${{ inputs.mode }}
+          GITHUB_TOKEN: ${{ github.token }}
+          KAGGLE_2_USER: ${{ secrets.KAGGLE_2_USER }}
+          KAGGLE_2_KEY: ${{ secrets.KAGGLE_2_KEY }}
+        run: python -m studio.runner "$MODE"
+      - uses: actions/upload-artifact@v6
+        id: store
+        if: steps.poll.outputs.done == 'true'
+        with:
+          name: media-${{ github.run_id }}
+          path: dist/
+          retention-days: 7
+          overwrite: true
+          if-no-files-found: error
+          compression-level: 0

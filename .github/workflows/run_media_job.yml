@@ -1,0 +1,108 @@
+name: AI Film Studio
+run-name: "${{ inputs.stage }} · ${{ github.run_id }}"
+on:
+  workflow_dispatch:
+    inputs:
+      stage:
+        description: Media stage
+        required: true
+        type: choice
+        options: [stage_image, stage_video, stage_audio_mux]
+      payload_json:
+        description: JSON request including request_id
+        type: string
+        required: true
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: media-batches
+  cancel-in-progress: false
+  queue: max
+jobs:
+  submit:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 110
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - env:
+          STAGE: ${{ inputs.stage }}
+        run: |
+          if [ "$STAGE" != stage_image ] && ! command -v ffmpeg; then
+            sudo apt-get update -qq
+            sudo apt-get install -y ffmpeg
+          fi
+          python -m pip install -r requirements.txt
+      - name: Verify delivery configuration
+        env:
+          TG_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TG_CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          test -n "$TG_TOKEN" && test -n "$TG_CHAT" || { echo "Missing Telegram configuration"; exit 1; }
+      - name: Check queue and submit one kernel
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          KAGGLE_2_USER: ${{ secrets.KAGGLE_2_USER }}
+          KAGGLE_2_KEY: ${{ secrets.KAGGLE_2_KEY }}
+        run: python -m studio.runner submit
+  watch:
+    needs: submit
+    uses: ./.github/workflows/collect.yml
+    with:
+      mode: poll
+    secrets: inherit
+  resume:
+    needs: watch
+    if: needs.watch.outputs.done != 'true'
+    uses: ./.github/workflows/collect.yml
+    with:
+      mode: poll
+    secrets: inherit
+  finish:
+    needs: resume
+    if: needs.resume.outputs.done != 'true'
+    uses: ./.github/workflows/collect.yml
+    with:
+      mode: final
+    secrets: inherit
+  deliver:
+    needs: [watch, resume, finish]
+    if: >-
+      always() && !cancelled() &&
+      (needs.watch.outputs.done == 'true' || needs.resume.outputs.done == 'true' || needs.finish.outputs.done == 'true')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - uses: actions/download-artifact@v7
+        with:
+          name: media-${{ github.run_id }}
+          path: dist
+      - env:
+          STAGE: ${{ inputs.stage }}
+        run: |
+          if [ "$STAGE" != stage_image ] && ! command -v ffmpeg; then
+            sudo apt-get update -qq
+            sudo apt-get install -y ffmpeg
+          fi
+          python -m pip install -r requirements.txt
+      - name: Send result
+        env:
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          RESULT_URL: ${{ needs.watch.outputs.url || needs.resume.outputs.url || needs.finish.outputs.url }}
+        run: python -m studio.delivery

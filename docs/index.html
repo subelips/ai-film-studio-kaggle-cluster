@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111416">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://api.github.com; img-src blob: data: 'self'; base-uri 'none'; form-action 'none'">
+<title>AI Film Studio</title>
+<link rel="stylesheet" href="studio.css">
+<script defer src="studio.js"></script>
+</head>
+<body>
+<header><strong><svg width="33" height="33" viewBox="0 0 36 36" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="9" fill="#e8f797"/><path d="M8 13h20v13H8zM8 10l19-4M14 14l-3 4m11-4-3 4m-11 0h20" fill="none" stroke="#141619" stroke-width="2.2"/></svg> AI Film Studio</strong><button id="connection" data-open="settings">Chưa kết nối</button></header>
+<div class="layout">
+<nav aria-label="Công cụ">
+<small>PHÒNG DỰNG</small>
+<button data-open="stage_image" aria-current="page"><span>01</span> Keyframe</button>
+<button data-open="stage_video"><span>02</span> Video H3</button>
+<button data-open="story_mode"><span>03</span> Story H3</button>
+<button data-open="stage_audio_mux"><span>04</span> Âm thanh &amp; ghép</button>
+<small>QUẢN LÝ</small>
+<button data-open="jobs">Trạng thái <b id="count"></b></button>
+<button data-open="settings">Cài đặt</button>
+</nav>
+<main>
+<aside id="publicInfo" hidden><strong>Kho công khai</strong><p>Người khác có thể xem ảnh tải lên, thông tin tác vụ và kết quả. Chỉ gửi nội dung được phép công khai. Tránh URL có thông tin đăng nhập.</p></aside>
+<div id="notice" role="status" hidden></div>
+<section id="stage_image">
+<small>01 / HÌNH ẢNH</small><h1>Tạo keyframe</h1>
+<p>Định hình ánh sáng, bối cảnh và nhân vật cho cảnh phim.</p>
+<form>
+<div class="card">
+<label>Mô tả khung hình<textarea name="prompt" required maxlength="5000" rows="4" placeholder="Một con thuyền nhỏ trên vịnh lúc bình minh, ánh sáng xuyên qua màn sương…"></textarea></label>
+<fieldset><legend>Tỷ lệ khung hình</legend><div class="ratios">
+<label><input type="radio" name="ratio" value="16:9"><i></i>Ngang · 16:9</label>
+<label><input type="radio" name="ratio" value="1:1" checked><i></i>Vuông · 1:1</label>
+<label><input type="radio" name="ratio" value="9:16"><i></i>Dọc · 9:16</label>
+</div></fieldset>
+<label>Ảnh tham chiếu <em>tùy chọn</em><input name="reference" placeholder="Đường dẫn HTTPS hoặc ID ảnh"></label>
+<label class="file"><input type="file" accept="image/png,image/jpeg,image/webp"><span>＋ Chọn ảnh từ thiết bị</span></label>
+</div>
+<div class="card sliders">
+<label>Guidance <output></output><input type="range" name="guidance_scale" value="2.5" min="0" max="10" step=".1"></label>
+<label>Số bước <output></output><input type="range" name="steps" min="12" max="20" value="16"></label>
+<label>Realism LoRA <output></output><input type="range" name="realism_lora_scale" value=".85" min="0" max="1.5" step=".05"></label>
+</div>
+<button class="go">Tạo keyframe <span>→</span></button>
+</form></section>
+<section id="stage_video" hidden>
+<small>02 / VIDEO · MINIMAX H3</small><h1>🎬 Video</h1><p>Ultra Fast MiniMax H3 + pi-H3 (2–4 bước) kèm âm thanh trên Kaggle T4 x2.</p>
+<form><div class="card">
+<label>📝 Prompt (hình ảnh, âm thanh và lời thoại)<textarea name="prompt" rows="8" maxlength="5000" required placeholder="integrated_multimodal_description: [Shot 1] ...&#10;&#10;overall_soundscape: ...&#10;&#10;non_diegetic_music: N/A"></textarea></label>
+<p class="hint">💡 MiniMax H3 đọc 3 phần: <code>integrated_multimodal_description:</code> (thoại dạng <code>(S1) ... &lt;d&gt;[English] Hello!&lt;/d&gt;</code>), <code>overall_soundscape:</code> và <code>non_diegetic_music:</code>. Văn bản thường vẫn chạy nhưng có 3 phần sẽ cho âm thanh tốt hơn.</p>
+<div class="row examples" id="h3Examples">
+<button type="button" data-example="0">🍜 Street Food</button>
+<button type="button" data-example="1">☕ Istanbul Coffee</button>
+<button type="button" data-example="2">🤖 Tiny Robot</button>
+</div>
+<label>⏩ Nối tiếp từ video trước (Extend) <em>tùy chọn — dùng frame cuối làm điểm bắt đầu &amp; ghép liền mạch</em><input name="extend_video" placeholder="URL HTTPS hoặc ID video đã hoàn thành"></label>
+<label>🖼️ First frame <em>tùy chọn (bỏ trống khi dùng Extend)</em><input name="first_frame" placeholder="URL HTTPS hoặc ID ảnh keyframe"></label>
+<label class="file"><input type="file" accept="image/png,image/jpeg,image/webp"><span>+ Tải first frame từ thiết bị</span></label>
+<label>🏁 Last frame <em>tùy chọn</em><input name="last_frame" placeholder="URL HTTPS hoặc ID ảnh keyframe"></label>
+</div>
+<div class="card">
+<fieldset><legend>🚀 Steps</legend><div class="ratios speeds">
+<label><input type="radio" name="steps" value="2" checked><strong>⚡ 2 steps</strong>Nhanh nhất</label>
+<label><input type="radio" name="steps" value="4"><strong>💎 4 steps</strong>Chi tiết hơn</label>
+</div></fieldset>
+<label>📐 Resolution
+<select name="resolution">
+<option value="480p" selected>480p · fastest</option>
+<option value="720p">720p · sharper, up to 5 s</option>
+</select></label>
+<div class="grid2">
+<label>Aspect ratio
+<select name="ratio">
+<option value="16:9" selected>16:9</option>
+<option value="9:16">9:16</option>
+<option value="1:1">1:1</option>
+</select></label>
+<label>⏱️ Duration
+<select name="frames">
+<option value="124" selected>5.2 s · 124 frames</option>
+<option value="175">7.3 s · 175 frames</option>
+<option value="226">9.4 s · 226 frames</option>
+<option value="277">11.5 s · 277 frames</option>
+<option value="345">14.4 s · 345 frames</option>
+</select></label>
+</div>
+<p id="h3Estimate" class="hint"></p>
+<label>🎲 Seed (-1 = random)<input type="number" name="seed" value="-1" min="-1" max="2147483647" step="1"></label>
+<fieldset><legend>⚡ Attention</legend><div class="ratios speeds">
+<label><input type="radio" name="attention" value="int8" checked><strong>⚡ Fast (INT8)</strong>T4 tensor cores</label>
+<label><input type="radio" name="attention" value="exact"><strong>🎯 Exact (FP16)</strong>Chậm hơn</label>
+</div></fieldset>
+</div>
+<button class="go">🎬 Generate <span>→</span></button></form></section>
+<section id="story_mode" hidden>
+<small>03 / STORY · MINIMAX H3</small><h1>📖 Story</h1><p>Viết 1 ý tưởng để Qwen3-4B tự tạo <strong>2–30 cảnh nối tiếp</strong> (viết theo đợt, tự nhận diện số cảnh từ prompt), hoặc nối tiếp từ video trước (<strong>Extend</strong>).</p>
+<form><div class="card">
+<label>💡 Story idea <em>(ví dụ: "18 cảnh về..." hoặc "khoảng 2 phút...")</em><textarea name="prompt" rows="3" maxlength="5000" required placeholder="e.g. Câu chuyện 18 cảnh về cô bé và rồng con cứu ngôi làng khỏi cơn bão. Phong cách Anime."></textarea></label>
+<div class="grid2">
+<label>⏱️ Story length
+<select name="story_length">
+<option value="auto" selected>🤖 Tự động theo prompt (2–30 cảnh)</option>
+<option value="2:175">≈ 15 s · 2 scenes of 7.3 s</option>
+<option value="4:277">≈ 46 s · 4 scenes of 11.5 s</option>
+<option value="6:226">≈ 56 s · 6 scenes of 9.4 s</option>
+<option value="12:175">≈ 88 s · 12 scenes of 7.3 s</option>
+<option value="18:175">≈ 131 s · 18 scenes of 7.3 s</option>
+<option value="24:175">≈ 175 s · 24 scenes of 7.3 s</option>
+<option value="30:175">≈ 219 s · 30 scenes of 7.3 s</option>
+</select></label>
+<label>🗣️ Spoken lines
+<select name="language">
+<option value="Vietnamese" selected>Vietnamese</option>
+<option value="English">English</option>
+<option value="Turkish">Turkish</option>
+<option value="Spanish">Spanish</option>
+<option value="French">French</option>
+<option value="German">German</option>
+<option value="Japanese">Japanese</option>
+<option value="none">No dialogue</option>
+</select></label>
+</div>
+<p id="storyAutoInfo" class="hint"></p>
+</div>
+<div class="card">
+<label>Style and characters <em>(added to every scene, tùy chọn)</em><textarea name="style" rows="2" maxlength="5000" placeholder="e.g. Live-action, cinematic, warm evening light. A young woman with short red hair in a yellow raincoat."></textarea></label>
+<div id="storySceneList">
+<label>Scene 1 <em>(tùy chọn — để trống để AI tự viết)</em><textarea name="scene_1" rows="3" maxlength="5000" placeholder="What happens in scene 1: action, camera, spoken lines like (S1) ... <d>[Vietnamese] Xin chào!</d>"></textarea></label>
+<label>Scene 2 <em>(tùy chọn)</em><textarea name="scene_2" rows="3" maxlength="5000" placeholder="What happens in scene 2..."></textarea></label>
+</div>
+<button type="button" id="addSceneBtn">+ Thêm cảnh (tối đa 30)</button>
+<label>Sounds for every scene <em>(optional)</em><input name="sound" maxlength="5000" placeholder="e.g. Rain on the windows, distant thunder, footsteps on wet stone."></label>
+<label>⏩ Nối tiếp từ video trước (Extend) <em>tùy chọn — nối liền mạch sau clip/story cũ</em><input name="extend_video" placeholder="URL HTTPS hoặc ID video đã hoàn thành"></label>
+<label>🖼️ First frame of scene 1 <em>(optional — bỏ trống khi dùng Extend)</em><input name="first_frame" placeholder="URL HTTPS hoặc ID ảnh keyframe"></label>
+<label class="file"><input type="file" accept="image/png,image/jpeg,image/webp"><span>+ Tải first frame cho cảnh 1</span></label>
+</div>
+<div class="card">
+<fieldset><legend>🚀 Steps</legend><div class="ratios speeds">
+<label><input type="radio" name="steps" value="2" checked><strong>⚡ 2 steps</strong>Nhanh nhất</label>
+<label><input type="radio" name="steps" value="4"><strong>💎 4 steps</strong>Chi tiết hơn</label>
+</div></fieldset>
+<label>📐 Resolution
+<select name="resolution">
+<option value="480p" selected>480p · fastest</option>
+<option value="720p">720p · sharper, up to 5 s</option>
+</select></label>
+<div class="grid2">
+<label>Aspect ratio
+<select name="ratio">
+<option value="16:9" selected>16:9</option>
+<option value="9:16">9:16</option>
+<option value="1:1">1:1</option>
+</select></label>
+<label>⏱️ Duration of each scene
+<select name="frames">
+<option value="124">5.2 s · 124 frames</option>
+<option value="175">7.3 s · 175 frames</option>
+<option value="226">9.4 s · 226 frames</option>
+<option value="277" selected>11.5 s · 277 frames</option>
+<option value="345">14.4 s · 345 frames</option>
+</select></label>
+</div>
+<p id="storyEstimate" class="hint"></p>
+<label>🎲 Seed (-1 = random)<input type="number" name="seed" value="-1" min="-1" max="2147483647" step="1"></label>
+<fieldset><legend>⚡ Attention</legend><div class="ratios speeds">
+<label><input type="radio" name="attention" value="int8" checked><strong>⚡ Fast (INT8)</strong>T4 tensor cores</label>
+<label><input type="radio" name="attention" value="exact"><strong>🎯 Exact (FP16)</strong>Chậm hơn</label>
+</div></fieldset>
+</div>
+<button class="go">📖 Make the story <span>→</span></button></form></section>
+<section id="stage_audio_mux" hidden>
+<small>03 / HẬU KỲ</small><h1>Âm thanh &amp; ghép phim</h1><p>Sắp xếp các clip từ trên xuống dưới theo trình tự phát.</p>
+<form><div class="card">
+<label>Danh sách clip<textarea name="clips" required rows="4" placeholder="Mỗi dòng một URL HTTPS hoặc ID video"></textarea></label>
+<div id="order"></div>
+<label>Âm thanh môi trường<textarea name="ambience" maxlength="5000" placeholder="Tiếng sóng vỗ, hải âu xa xa…"></textarea></label>
+<label>Lời thoại tiếng Việt <em>tùy chọn</em><textarea name="speech" rows="4" maxlength="5000" placeholder="Nhập lời thoại cho toàn bộ phim"></textarea></label>
+<p>Âm nền tự giảm 12 dB khi có lời thoại.</p></div>
+<button class="go">Ghép phim <span>→</span></button></form></section>
+<section id="jobs" hidden>
+<small>NHẬT KÝ</small><h1>Trạng thái tác vụ</h1><button id="refresh">Làm mới</button>
+<p id="last">Kết nối GitHub để xem lịch sử.</p><div id="runs"></div>
+</section>
+<section id="settings" hidden>
+<small>TÀI KHOẢN</small><h1>Cài đặt kết nối</h1><p>Dùng token GitHub giới hạn cho kho xử lý với quyền đọc và ghi Actions. Tải ảnh từ thiết bị cần thêm quyền đọc và ghi Contents.</p>
+<form><div class="card">
+<label>Kho GitHub<input id="repo" required autocapitalize="none" spellcheck="false" value="subelips/ai-film-studio-kaggle-cluster"></label>
+<label>GitHub PAT<input id="pat" type="password" autocomplete="off" placeholder="Nhập token hoặc mở khóa bản đã lưu"></label>
+<label class="check"><input id="save" type="checkbox"> Lưu mã hóa trên thiết bị này</label>
+<label id="passbox" hidden>Mật khẩu mở khóa<input id="pass" type="password" autocomplete="off" placeholder="Ít nhất 12 ký tự"></label>
+<p id="storage"></p></div>
+<button class="go">Kiểm tra kết nối <span>→</span></button>
+<button type="button" id="forget">Xóa thông tin kết nối</button>
+</form></section>
+</main></div>
+</body></html>

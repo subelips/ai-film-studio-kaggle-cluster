@@ -1,0 +1,6 @@
+six==1.17.0
+kaggle==2.2.5
+kagglesdk==0.1.40
+requests>=2.32.4,<3
+Pillow>=11.3,<13
+urllib3>=2.5,<3
