@@ -1,10 +1,10 @@
-name: Notebook FastAPI Server
-run-name: "notebook-server · ${{ inputs.action }}"
+name: Studio Live H3
+run-name: "studio-live · ${{ inputs.action }}"
 on:
   workflow_dispatch:
     inputs:
       action:
-        description: Turn FastAPI notebook server ON, OFF, or check status
+        description: Turn Studio Live H3 notebook ON, OFF, or check status
         required: true
         type: choice
         options: [start, stop, status]
