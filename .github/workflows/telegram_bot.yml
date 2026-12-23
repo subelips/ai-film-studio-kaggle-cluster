@@ -25,8 +25,8 @@ jobs:
       - name: Poll Telegram commands (/on, /off, /status)
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          KAGGLE_2_USER: ${{ secrets.KAGGLE_2_USER }}
-          KAGGLE_2_KEY: ${{ secrets.KAGGLE_2_KEY }}
+          KAGGLE_2_USER: ${{ secrets.KAGGLE_USER }}
+          KAGGLE_2_KEY: ${{ secrets.KAGGLE_KEY }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python -m studio.server_ctl telegram_poll

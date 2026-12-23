@@ -25,6 +25,6 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
           MEDIA_RUN: ${{ inputs.run }}
-          KAGGLE_2_USER: ${{ secrets.KAGGLE_2_USER }}
-          KAGGLE_2_KEY: ${{ secrets.KAGGLE_2_KEY }}
+          KAGGLE_2_USER: ${{ secrets.KAGGLE_USER }}
+          KAGGLE_2_KEY: ${{ secrets.KAGGLE_KEY }}
         run: python -m scripts.session_status

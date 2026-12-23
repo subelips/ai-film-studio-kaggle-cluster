@@ -48,8 +48,8 @@ jobs:
       - name: Check queue and submit one kernel
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          KAGGLE_2_USER: ${{ secrets.KAGGLE_2_USER }}
-          KAGGLE_2_KEY: ${{ secrets.KAGGLE_2_KEY }}
+          KAGGLE_2_USER: ${{ secrets.KAGGLE_USER }}
+          KAGGLE_2_KEY: ${{ secrets.KAGGLE_KEY }}
         run: python -m studio.runner submit
   watch:
     needs: submit

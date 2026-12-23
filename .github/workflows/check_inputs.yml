@@ -29,7 +29,7 @@ jobs:
       - name: Verify private datasets
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          KAGGLE_2_USER: ${{ secrets.KAGGLE_2_USER }}
-          KAGGLE_2_KEY: ${{ secrets.KAGGLE_2_KEY }}
+          KAGGLE_2_USER: ${{ secrets.KAGGLE_USER }}
+          KAGGLE_2_KEY: ${{ secrets.KAGGLE_KEY }}
           FAILED_RUNS: ${{ inputs.failed_runs }}
         run: python -m scripts.check_inputs

@@ -44,6 +44,6 @@ jobs:
           BUNDLE: ${{ inputs.bundle }}
           WITH_REDUX: ${{ inputs.with_redux }}
           WITH_WRITER: ${{ inputs.with_writer }}
-          KAGGLE_2_USER: ${{ secrets.KAGGLE_2_USER }}
-          KAGGLE_2_KEY: ${{ secrets.KAGGLE_2_KEY }}
+          KAGGLE_2_USER: ${{ secrets.KAGGLE_USER }}
+          KAGGLE_2_KEY: ${{ secrets.KAGGLE_KEY }}
         run: python -m scripts.bundle

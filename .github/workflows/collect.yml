@@ -30,8 +30,8 @@ jobs:
         env:
           MODE: ${{ inputs.mode }}
           GITHUB_TOKEN: ${{ github.token }}
-          KAGGLE_2_USER: ${{ secrets.KAGGLE_2_USER }}
-          KAGGLE_2_KEY: ${{ secrets.KAGGLE_2_KEY }}
+          KAGGLE_2_USER: ${{ secrets.KAGGLE_USER }}
+          KAGGLE_2_KEY: ${{ secrets.KAGGLE_KEY }}
         run: python -m studio.runner "$MODE"
       - uses: actions/upload-artifact@v6
         id: store
