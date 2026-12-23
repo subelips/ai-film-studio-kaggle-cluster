@@ -1,0 +1,7 @@
+name = "ai-film-studio-tg-webhook"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+[vars]
+GITHUB_REPO = "subelips/ai-film-studio-kaggle-cluster"
+GITHUB_REF = "main"
