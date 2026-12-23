@@ -1,6 +1,6 @@
 # AI Film Studio
 
-[Cấu hình Secrets](https://github.com/subelips/ai-film-studio-kaggle-cluster/settings/secrets/actions) · [Chuẩn bị dữ liệu](https://github.com/subelips/ai-film-studio-kaggle-cluster/actions/workflows/prepare_assets_bundle.yml) · [Studio Live H3](https://github.com/subelips/ai-film-studio-kaggle-cluster/actions/workflows/notebook_server.yml)
+[Cấu hình Secrets](https://github.com/subelips/studio-video-h3/settings/secrets/actions) · [Chuẩn bị dữ liệu](https://github.com/subelips/studio-video-h3/actions/workflows/prepare_assets_bundle.yml) · [Studio Live H3](https://github.com/subelips/studio-video-h3/actions/workflows/notebook_server.yml)
 
 Web UI chạy trực tiếp bên trong notebook Kaggle (`Studio Video H3`) qua **Pinggy**, bật/tắt tức thì bằng Telegram Bot (qua Cloudflare Worker webhook) hoặc GitHub Actions (`Studio Live H3`). GitHub Pages cũ đã được gỡ bỏ.
 

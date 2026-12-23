@@ -3,5 +3,5 @@ main = "worker.js"
 compatibility_date = "2026-01-01"
 
 [vars]
-GITHUB_REPO = "subelips/ai-film-studio-kaggle-cluster"
+GITHUB_REPO = "subelips/studio-video-h3"
 GITHUB_REF = "main"

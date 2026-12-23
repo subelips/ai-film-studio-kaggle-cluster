@@ -7,7 +7,7 @@
  *   - TELEGRAM_CHAT_ID        : Allowed numeric Telegram chat ID (string)
  *   - TELEGRAM_WEBHOOK_SECRET : Random secret string passed to setWebhook(secret_token)
  *   - GITHUB_TOKEN            : Fine-grained PAT (Actions: Read/Write, Contents: Read)
- *   - GITHUB_REPO             : "subelips/ai-film-studio-kaggle-cluster"
+ *   - GITHUB_REPO             : "subelips/studio-video-h3"
  *   - GITHUB_REF              : Optional branch (default: "main")
  */
 

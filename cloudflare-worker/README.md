@@ -23,8 +23,8 @@ Vào Worker → **Settings** → **Variables and Secrets** và thêm:
 | `TELEGRAM_BOT_TOKEN` | Secret | Token bot Telegram của bạn |
 | `TELEGRAM_CHAT_ID` | Secret | Chat ID Telegram được phép điều khiển (ví dụ `9059541653`) |
 | `TELEGRAM_WEBHOOK_SECRET` | Secret | Chuỗi ngẫu nhiên tự đặt (chỉ gồm `A-Z a-z 0-9 _ -`) |
-| `GITHUB_TOKEN` | Secret | Fine-grained PAT cho repo `subelips/ai-film-studio-kaggle-cluster` với quyền **Actions: Read and write** & **Contents: Read** |
-| `GITHUB_REPO` | Text | `subelips/ai-film-studio-kaggle-cluster` |
+| `GITHUB_TOKEN` | Secret | Fine-grained PAT cho repo `subelips/studio-video-h3` với quyền **Actions: Read and write** & **Contents: Read** |
+| `GITHUB_REPO` | Text | `subelips/studio-video-h3` |
 | `GITHUB_REF` | Text | `main` |
 
 ## Bước 3 · Đăng ký Webhook với Telegram
