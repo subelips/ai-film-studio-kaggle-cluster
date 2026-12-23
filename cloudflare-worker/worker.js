@@ -19,8 +19,6 @@ const BTN_MAP = {
   "🎛️ menu": "/menu",
 };
 
-const FALLBACK_UI = "https://subelips.github.io/ai-film-studio-kaggle-cluster/";
-
 function persistentKeyboard() {
   return {
     keyboard: [
@@ -148,8 +146,8 @@ async function handleCommand(env, cmd, cbId = null) {
       const live = st.status === "ready" && st.url ? st.url : "";
       const msg = live
         ? `🌐 Studio Live URL: ${live}\n(Dùng link kèm ?token=... do notebook gửi khi khởi động)`
-        : "⚪ Studio Video H3 đang tắt — bấm 🟢 Bật Notebook trước, hoặc mở giao diện GitHub Pages dự phòng:";
-      await tgSend(env, msg, inlineKeyboard(live || FALLBACK_UI));
+        : "⚪ Studio Video H3 đang tắt — bấm 🟢 Bật Notebook để khởi động Web UI live.";
+      await tgSend(env, msg, inlineKeyboard(live));
       return;
     }
 

@@ -1,26 +1,20 @@
 # AI Film Studio
 
-[Giao diện](https://subelips.github.io/ai-film-studio-kaggle-cluster/) · [Cấu hình Secrets](https://github.com/subelips/ai-film-studio-kaggle-cluster/settings/secrets/actions) · [Chuẩn bị dữ liệu](https://github.com/subelips/ai-film-studio-kaggle-cluster/actions/workflows/prepare_assets_bundle.yml)
+[Cấu hình Secrets](https://github.com/subelips/ai-film-studio-kaggle-cluster/settings/secrets/actions) · [Chuẩn bị dữ liệu](https://github.com/subelips/ai-film-studio-kaggle-cluster/actions/workflows/prepare_assets_bundle.yml) · [Studio Live H3](https://github.com/subelips/ai-film-studio-kaggle-cluster/actions/workflows/notebook_server.yml)
 
-Mỗi lần gửi chỉ chạy một giai đoạn. GitHub Actions chuẩn bị đầu vào, gửi script riêng tư lên Kaggle, tải kết quả theo số phiên bản, lưu artifact trong 7 ngày và gửi Telegram. Kernel chỉ nhận dữ liệu, mô hình và mã Python. Giao diện tĩnh nằm trong [docs](docs/index.html) của kho này. Trong Settings → Pages chọn Deploy from a branch, nhánh main, thư mục /docs.
-
-Trên iPhone và máy tính, mở Cài đặt kết nối để nhập PAT. Nếu bật lưu trên thiết bị, trình duyệt mã hóa PAT bằng AES-GCM với khóa dẫn xuất từ mật khẩu qua PBKDF2. Các trang trên cùng tên miền GitHub Pages dùng chung vùng lưu trữ. Chỉ lưu trên thiết bị cá nhân khi tin cậy toàn bộ tên miền. Khi dùng xong chọn nút xóa thông tin đã lưu.
-
-**Kho này công khai.** Chỉ dùng dữ liệu có thể chia sẻ. Lịch sử chạy, nhật ký, tệp đính kèm và các nhánh tạm có thể được người khác xem hoặc tải xuống. Xóa nhánh không đảm bảo xóa lịch sử. Không đưa bí mật, URL ký sẵn hoặc hình ảnh riêng tư vào yêu cầu. Giao diện yêu cầu xác nhận trước mỗi lần gửi tới kho công khai. Kernel và dataset trên Kaggle vẫn đặt ở chế độ riêng tư.
+Web UI chạy trực tiếp bên trong notebook Kaggle (`Studio Video H3`) qua Cloudflare Tunnel, bật/tắt tức thì bằng Telegram Bot (qua Cloudflare Worker webhook) hoặc GitHub Actions (`Studio Live H3`). GitHub Pages cũ đã được gỡ bỏ.
 
 ## Cấu hình lần đầu
 
-1. Đặt KAGGLE_2_USER thành dangtuankiet. Cấp lại token API Kaggle và lưu vào KAGGLE_2_KEY. Lưu thông tin Telegram mới ở TELEGRAM_BOT_TOKEN và TELEGRAM_CHAT_ID. Bắt đầu hội thoại với bot trước khi gửi. Chỉ dùng tài khoản được ủy quyền cho dự án và trong hạn mức của tài khoản.
-2. Dùng PAT riêng giới hạn cho kho này tại tab Cài đặt. Cấp quyền Actions đọc và ghi, thêm Contents đọc và ghi khi tải ảnh từ thiết bị. Workflow dùng GITHUB_TOKEN tự cấp theo từng run. Tên GH_PAT được dành cho cấu hình riêng, UI không thể đọc Secrets trong kho.
-3. Mở Prepare media assets trên main. Chọn a, chờ hoàn tất, sau đó chọn minimax_h3 (hoặc dùng tải trực tiếp `H3_DIRECT=True`). Kiểm tra giấy phép và quyền dùng các mô hình trước khi tải, đặc biệt với FLUX.1-dev và Realism LoRA cho mục đích phi thương mại. Có thể tắt Redux nếu không dùng ảnh tham chiếu. Các nguồn và revision được liệt kê trong scripts/bundle.py. Mỗi lần chuẩn bị cần truyền hàng chục GB. Kiểm tra dung lượng dataset, thời gian Actions và quyền GPU, Internet trên Kaggle. Thư viện runtime, CLIP, BigVGAN và VieNeu có thể tải bổ sung khi chạy.
-4. Thử tạo một ảnh, bấm Tạo chuyển động ở kết quả để tạo clip 5 giây, sau đó Thêm vào phim. Thử tiếp với ảnh tham chiếu, video 30 giây, nhiều clip và thoại. Kiểm tra thời lượng, âm lượng, RAM, VRAM trong result.json và xác nhận Telegram. Kiểm tra Safari trên iPhone thật trước khi sử dụng thường xuyên.
+1. Đặt KAGGLE_USER thành dangtuankiet. Cấp lại token API Kaggle và lưu vào KAGGLE_KEY. Lưu thông tin Telegram ở TELEGRAM_BOT_TOKEN và TELEGRAM_CHAT_ID. Bắt đầu hội thoại với bot trước khi gửi. Chỉ dùng tài khoản được ủy quyền cho dự án và trong hạn mức của tài khoản.
+2. Để bật/tắt nhanh từ Telegram, triển khai Cloudflare Worker trong [cloudflare-worker/](cloudflare-worker/README.md).
+3. Mở **Actions → Studio Live H3 → Run workflow** (hoặc bấm **`🟢 Bật Notebook`** trên Telegram) để khởi động Web UI live trên Kaggle T4×2. Bot Telegram sẽ tự gửi link Web UI kèm token khi sẵn sàng.
+4. Nếu cần chạy `stage_image` hoặc `stage_audio_mux`, mở Prepare media assets trên `main` và chọn `a`.
 
 | stage | Tài khoản | Kernel | Dataset |
 | --- | --- | --- | --- |
 | stage_image, stage_audio_mux | dangtuankiet | studio-img-audio | media-assets-bundle-a |
 | stage_video | dangtuankiet | studio-video-h3 | media-assets-minimax-h3 |
-
-Khi đã cấu hình Telegram, chạy [Verify studio page](https://github.com/subelips/ai-film-studio-kaggle-cluster/actions/workflows/confirm_pages.yml) để xác nhận giao diện. Có thể chạy `python -m scripts.confirm_pages` tại máy đã cài requirements.txt và có hai biến môi trường Telegram.
 
 ## Kiểm nghiệm một GPU
 
