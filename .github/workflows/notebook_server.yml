@@ -1,0 +1,44 @@
+name: Notebook FastAPI Server
+run-name: "notebook-server · ${{ inputs.action }}"
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: Turn FastAPI notebook server ON, OFF, or check status
+        required: true
+        type: choice
+        options: [start, stop, status]
+      idle_minutes:
+        description: Auto-shutdown after idle minutes (default 60)
+        required: false
+        type: string
+        default: "60"
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: notebook-server
+  cancel-in-progress: false
+jobs:
+  control:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - run: python -m pip install --no-cache-dir -r requirements.txt
+      - name: Run server control action
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          KAGGLE_2_USER: ${{ secrets.KAGGLE_2_USER }}
+          KAGGLE_2_KEY: ${{ secrets.KAGGLE_2_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          IDLE_MINUTES: ${{ inputs.idle_minutes }}
+          ACTION: ${{ inputs.action }}
+        run: python -m studio.server_ctl "$ACTION"

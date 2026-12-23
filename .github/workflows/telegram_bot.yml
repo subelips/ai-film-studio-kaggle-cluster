@@ -1,0 +1,32 @@
+name: Telegram Remote Control
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: telegram-bot-poll
+  cancel-in-progress: true
+jobs:
+  poll:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - run: python -m pip install --no-cache-dir -r requirements.txt
+      - name: Poll Telegram commands (/on, /off, /status)
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          KAGGLE_2_USER: ${{ secrets.KAGGLE_2_USER }}
+          KAGGLE_2_KEY: ${{ secrets.KAGGLE_2_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python -m studio.server_ctl telegram_poll
